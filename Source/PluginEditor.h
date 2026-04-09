@@ -3,18 +3,18 @@
 #include "PluginProcessor.h"
 #include "VoicingTableEditor.h"
 #include "VUMeterComponent.h"
+#include "SerumLAF.h"
 
 /**
- * Main plugin GUI  — vintage hardware style, 980 × 580
+ * Main plugin GUI  — Serum-style dark UI, 1020 × 600
  *
- * ┌────────────────────────┬──────────────────────────────┬──────────────────┐
- * │  INPUT & CONTEXT       │  VOICING MIXER               │  VIZ & OUTPUT    │
- * │  VU meter              │  Table 4×12                  │  Piano keyboard  │
- * │  Stability knob        │  [Save][Copy][Randomize]     │  Voicing chart   │
- * │  Harmony Mix slider    │  V1-V4 faders + pan knobs    │  Input/Interval  │
- * │  Root buttons          │                              │  Output gain/VU  │
- * │  Chord type            │                              │                  │
- * └────────────────────────┴──────────────────────────────┴──────────────────┘
+ * ┌──────────────────────┬──────────────────────────────┬──────────────────┐
+ * │  INPUT & CONTEXT     │  VOICING MIXER               │  VISUALIZATION   │
+ * │  VU / Stability      │  Table 4×12                  │  Piano keyboard  │
+ * │  Harmony Mix / Glide │  Action buttons              │  Voicing chart   │
+ * │  Root selector       │  V1-V4 faders + pan          │  Pitch info      │
+ * │  Chord type          │                              │  Output gain/VU  │
+ * └──────────────────────┴──────────────────────────────┴──────────────────┘
  */
 class CleverVoicingEditor : public juce::AudioProcessorEditor,
                              private juce::Timer
@@ -27,22 +27,17 @@ public:
     void resized() override;
 
 private:
-    // ── Timer ─────────────────────────────────────────────────────────────
     void timerCallback() override;
 
-    // ── Build & layout ────────────────────────────────────────────────────
     void buildUI();
     void layoutLeft  (juce::Rectangle<int>);
     void layoutCenter(juce::Rectangle<int>);
     void layoutRight (juce::Rectangle<int>);
 
-    // ── Drawing helpers ───────────────────────────────────────────────────
-    void drawSectionHeader(juce::Graphics&, juce::Rectangle<int>, const juce::String&);
-    void drawPianoOctave  (juce::Graphics&, juce::Rectangle<int>, int pitchClass);
-    void drawVoicingChart (juce::Graphics&, juce::Rectangle<int>);
-    void drawPanelInset   (juce::Graphics&, juce::Rectangle<int>);
+    void drawPanel       (juce::Graphics&, juce::Rectangle<int>, const juce::String&);
+    void drawPianoOctave (juce::Graphics&, juce::Rectangle<int>, int pitchClass);
+    void drawVoicingChart(juce::Graphics&, juce::Rectangle<int>);
 
-    // ── State updates ─────────────────────────────────────────────────────
     void updateRootButtons();
     void rebuildVoicingCombo();
     void onImportCSV();
@@ -51,12 +46,11 @@ private:
     void onCopyVoicingType();
     void onRandomizeVoicingType();
 
-    // ── Processor ref ─────────────────────────────────────────────────────
     CleverVoicingProcessor& processor;
+    SerumLAF                laf;
 
-    // ═══ LEFT PANEL — INPUT & CONTEXT ═════════════════════════════════════
+    // ═══ LEFT ════════════════════════════════════════════════════════════
     VUMeterComponent inputVU;
-    juce::Label      inputVULabel;
 
     juce::Slider     stabilitySlider;
     juce::Label      stabilityLabel;
@@ -80,38 +74,35 @@ private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment>
         glideModeAttachment;
 
-    // ═══ CENTER PANEL — VOICING MIXER ═════════════════════════════════════
+    // ═══ CENTER ══════════════════════════════════════════════════════════
     VoicingTableEditor voicingTable;
 
-    juce::TextButton importButton, exportButton;
-    juce::TextButton copyTypeButton, randomizeButton;
+    juce::TextButton importButton, exportButton, copyTypeButton, randomizeButton;
 
-    // Per-voice fader + pan
     juce::Label  voiceLabel[4];
-    juce::Slider voiceVolSlider[4];   // vertical fader
-    juce::Slider voicePanSlider[4];   // horizontal mini-slider
+    juce::Slider voiceVolSlider[4];
+    juce::Slider voicePanSlider[4];
     juce::Label  voicePanLabel[4];
 
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>
         voiceVolAttachment[4], voicePanAttachment[4];
 
-    // ═══ RIGHT PANEL — VIZ & OUTPUT ═══════════════════════════════════════
-    juce::Label      pitchInfoLabel;   // "INPUT: E4   INTERVAL: 4 → 3M"
-    juce::Rectangle<int> pianoArea;   // stored for paint()
+    // ═══ RIGHT ═══════════════════════════════════════════════════════════
+    juce::Label      pitchInfoLabel;
+    juce::Rectangle<int> pianoArea;
     juce::Rectangle<int> chartArea;
 
     juce::Slider     gainSlider;
     juce::Label      gainLabel;
     VUMeterComponent outputVU;
-    juce::Label      outputVULabel;
 
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>
         gainAttachment;
 
-    // ═══ Change tracking ══════════════════════════════════════════════════
-    int   lastRoot        = -1;
-    int   lastVoicingType = -1;
-    int   lastNumTypes    = -1;
+    // ═══ State ═══════════════════════════════════════════════════════════
+    int   lastRoot         = -1;
+    int   lastVoicingType  = -1;
+    int   lastNumTypes     = -1;
     float lastDetectedMidi = -1.0f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CleverVoicingEditor)

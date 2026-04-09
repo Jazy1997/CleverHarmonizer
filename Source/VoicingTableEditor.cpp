@@ -1,14 +1,14 @@
 #include "VoicingTableEditor.h"
 
 // ─────────────────────────── local colours ───────────────────────────────────
-static constexpr juce::uint32 C_BG_EVEN  = 0xffd8d4cb;
-static constexpr juce::uint32 C_BG_ODD   = 0xffccc8bf;
-static constexpr juce::uint32 C_ACCENT   = 0xff3a6090;
-static constexpr juce::uint32 C_CYAN     = 0xff161210;   // dark text on light bg
-static constexpr juce::uint32 C_DIM      = 0xff4a4640;
-static constexpr juce::uint32 C_HEADER   = 0xff9a9690;
-static constexpr juce::uint32 C_SELECTED = 0xff5a80b0;
-static constexpr juce::uint32 C_BORDER   = 0xffaaa89f;
+static constexpr juce::uint32 C_BG_EVEN  = 0xff13132a;
+static constexpr juce::uint32 C_BG_ODD   = 0xff1a1a35;
+static constexpr juce::uint32 C_ACCENT   = 0xffff6a00;
+static constexpr juce::uint32 C_CYAN     = 0xffe0deff;
+static constexpr juce::uint32 C_DIM      = 0xff7070a0;
+static constexpr juce::uint32 C_HEADER   = 0xff0d0d1c;
+static constexpr juce::uint32 C_SELECTED = 0xff994000;
+static constexpr juce::uint32 C_BORDER   = 0xff2a2a50;
 
 // ─────────────────────────── CellComponent ───────────────────────────────────
 
