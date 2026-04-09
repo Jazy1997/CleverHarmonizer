@@ -5,17 +5,6 @@
 #include "VUMeterComponent.h"
 #include "SerumLAF.h"
 
-/**
- * Main plugin GUI  — Serum-style dark UI, 1020 × 600
- *
- * ┌──────────────────────┬──────────────────────────────┬──────────────────┐
- * │  INPUT & CONTEXT     │  VOICING MIXER               │  VISUALIZATION   │
- * │  VU / Stability      │  Table 4×12                  │  Piano keyboard  │
- * │  Harmony Mix / Glide │  Action buttons              │  Voicing chart   │
- * │  Root selector       │  V1-V4 faders + pan          │  Pitch info      │
- * │  Chord type          │                              │  Output gain/VU  │
- * └──────────────────────┴──────────────────────────────┴──────────────────┘
- */
 class CleverVoicingEditor : public juce::AudioProcessorEditor,
                              private juce::Timer
 {
@@ -35,11 +24,14 @@ private:
     void layoutRight (juce::Rectangle<int>);
 
     void drawPanel       (juce::Graphics&, juce::Rectangle<int>, const juce::String&);
-    void drawPianoOctave (juce::Graphics&, juce::Rectangle<int>, int pitchClass);
+    void drawTwoOctavePiano(juce::Graphics&, juce::Rectangle<int>, int pitchClass);
     void drawVoicingChart(juce::Graphics&, juce::Rectangle<int>);
 
     void updateRootButtons();
-    void rebuildVoicingCombo();
+    void rebuildChordTypeButtons();
+    void positionChordTypeButtons();
+    void selectChordType(int idx);
+
     void onImportCSV();
     void onExportCSV();
     void onAddVoicingType();
@@ -52,22 +44,27 @@ private:
     // ═══ LEFT ════════════════════════════════════════════════════════════
     VUMeterComponent inputVU;
 
-    juce::Slider     stabilitySlider;
-    juce::Label      stabilityLabel;
+    juce::Slider  stabilitySlider;
+    juce::Label   stabilityLabel;
+    juce::Label   stabilityValue;   // shows current value, no textbox
 
-    juce::Slider     harmonyMixSlider;
-    juce::Label      harmonyMixLabel;
+    juce::Slider  harmonyMixSlider;
+    juce::Label   harmonyMixLabel;
+    juce::Label   harmonyMixValue;
 
-    juce::Slider     glideSlider;
-    juce::Label      glideLabel;
+    juce::Slider  glideSlider;
+    juce::Label   glideLabel;
+    juce::Label   glideValue;
     juce::TextButton glideModeButton;
 
     juce::Label      rootSectionLabel;
     juce::TextButton rootButtons[12];
 
-    juce::Label      chordTypeSectionLabel;
-    juce::ComboBox   voicingTypeCombo;
+    juce::Label chordTypeSectionLabel;
+    // Dynamic chord type buttons (grid)
+    juce::OwnedArray<juce::TextButton> chordTypeButtons;
     juce::TextButton addTypeButton;
+    juce::Rectangle<int> chordGridArea;   // stored for positionChordTypeButtons()
 
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>
         stabilityAttachment, harmonyMixAttachment, glideAttachment;
@@ -79,10 +76,12 @@ private:
 
     juce::TextButton importButton, exportButton, copyTypeButton, randomizeButton;
 
-    juce::Label  voiceLabel[4];
-    juce::Slider voiceVolSlider[4];
-    juce::Slider voicePanSlider[4];
-    juce::Label  voicePanLabel[4];
+    // Per-voice: VU + fader + pan
+    VUMeterComponent voiceVU[4];
+    juce::Label      voiceLabel[4];
+    juce::Slider     voiceVolSlider[4];
+    juce::Slider     voicePanSlider[4];
+    juce::Label      voicePanLabel[4];
 
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>
         voiceVolAttachment[4], voicePanAttachment[4];
@@ -92,8 +91,9 @@ private:
     juce::Rectangle<int> pianoArea;
     juce::Rectangle<int> chartArea;
 
-    juce::Slider     gainSlider;
-    juce::Label      gainLabel;
+    juce::Slider  gainSlider;
+    juce::Label   gainLabel;
+    juce::Label   gainValue;
     VUMeterComponent outputVU;
 
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>

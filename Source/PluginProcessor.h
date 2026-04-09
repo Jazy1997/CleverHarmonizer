@@ -63,6 +63,7 @@ public:
     float getLastDetectedMidi()   const noexcept { return lastMidiNote; }
     float getCurrentOffset(int v) const noexcept { return (v >= 0 && v < 4) ? currentOffsets[v] : 0.0f; }
     float getInputPeak()          const noexcept { return inputPeak.load(std::memory_order_relaxed); }
+    float getVoiceOutPeak(int v)  const noexcept { return (v>=0&&v<4) ? voiceOutPeak[v].load(std::memory_order_relaxed) : 0.0f; }
 
     void         voicingMatrixChanged();
     bool         importVoicingCSV(const juce::String& csv);
@@ -89,8 +90,9 @@ private:
     int   cachedRoot        = -1;
     int   cachedVoicingType = -1;
 
-    // Input level for VU meter (written in audio thread, read in UI thread)
-    mutable std::atomic<float> inputPeak { 0.0f };
+    // Level meters (written in audio thread, read in UI thread)
+    mutable std::atomic<float> inputPeak      { 0.0f };
+    mutable std::atomic<float> voiceOutPeak[4]{ 0.0f, 0.0f, 0.0f, 0.0f };
 
     // Fast parameter pointers
     std::atomic<float>* pRoot        = nullptr;

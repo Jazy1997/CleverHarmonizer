@@ -211,6 +211,14 @@ void CleverVoicingProcessor::processBlock(juce::AudioBuffer<float>& buffer,
         vocoders[v].setShiftSemitones(smoothOffset);
         vocoders[v].processBlock(monoIn, voiceTmp.getWritePointer(0), numSamples);
 
+        // Per-voice peak for VU meter
+        {
+            float pk = 0.0f;
+            const float* vp = voiceTmp.getReadPointer(0);
+            for (int i = 0; i < numSamples; ++i) pk = std::max(pk, std::abs(vp[i]));
+            voiceOutPeak[v].store(pk, std::memory_order_relaxed);
+        }
+
         // Constant-power panning
         const float vol = pVoiceVol[v]->load();
         const float pan = pVoicePan[v]->load();   // -1=full left, +1=full right
