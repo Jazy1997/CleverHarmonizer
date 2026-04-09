@@ -1,0 +1,42 @@
+# Build output
+build/
+out/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# VS / MSBuild
+.vs/
+*.user
+*.suo
+*.aps
+*.ncb
+*.sdf
+*.opensdf
+*.vcxproj.user
+ipch/
+
+# JUCE generated
+JuceLibraryCode/
+
+# macOS
+.DS_Store
+__MACOSX/
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# Compiled plugin artifacts (source-only repo)
+*.vst3
+*.dll
+*.so
+*.dylib
+*.exe
